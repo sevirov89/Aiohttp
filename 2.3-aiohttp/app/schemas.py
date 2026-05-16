@@ -34,14 +34,14 @@ class AdvertisementCreateSchema(BaseModel):
     @classmethod
     def title_not_empty(cls, v):
         if not v.strip():
-            raise ValueError('Title cannot be empty')
+            raise ValueError('Заголовок не может быть пустым')
         return v.strip()
 
     @field_validator('description')
     @classmethod
     def description_not_empty(cls, v):
         if not v.strip():
-            raise ValueError('Description cannot be empty')
+            raise ValueError('Описание не может быть пустым')
         return v.strip()
 
 
@@ -53,14 +53,14 @@ class AdvertisementUpdateSchema(BaseModel):
     @classmethod
     def title_not_empty(cls, v):
         if v is not None and not v.strip():
-            raise ValueError('Title cannot be empty')
+            raise ValueError('Заголовок не может быть пустым')
         return v.strip() if v else v
 
     @field_validator('description')
     @classmethod
     def description_not_empty(cls, v):
         if v is not None and not v.strip():
-            raise ValueError('Description cannot be empty')
+            raise ValueError('Описание не может быть пустым')
         return v.strip() if v else v
 
 

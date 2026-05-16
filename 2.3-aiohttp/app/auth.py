@@ -44,15 +44,15 @@ async def get_current_user(token: str) -> User:
         payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
         username: str = payload.get("sub")
         if username is None:
-            raise web.HTTPUnauthorized(reason="Invalid token")
+            raise web.HTTPUnauthorized(reason="Недопустимый токен")
     except jwt.PyJWTError:
-        raise web.HTTPUnauthorized(reason="Invalid token")
+        raise web.HTTPUnauthorized(reason="Недопустимый токен")
     
     async with async_session() as session:
         result = await session.execute(select(User).where(User.username == username))
         user = result.scalar()
         if user is None:
-            raise web.HTTPUnauthorized(reason="User not found")
+            raise web.HTTPUnauthorized(reason="Пользователь не найден")
         return user
 
 
@@ -62,7 +62,7 @@ def require_auth(f):
     async def decorated_function(request):
         auth_header = request.headers.get('Authorization')
         if not auth_header or not auth_header.startswith('Bearer '):
-            raise web.HTTPUnauthorized(reason="Missing or invalid authorization header")
+            raise web.HTTPUnauthorized(reason="Отсутствующий или недействительный заголовок авторизации")
         
         token = auth_header.split(' ')[1]
         user = await get_current_user(token)
@@ -81,7 +81,7 @@ async def register_user(user_data: UserCreateSchema) -> User:
             )
         )
         if result.scalar():
-            raise web.HTTPConflict(reason="Username or email already exists")
+            raise web.HTTPConflict(reason="Имя пользователя или адрес электронной почты уже существуют")
         
         # Создаем нового пользователя
         hashed_password = hash_password(user_data.password)
@@ -104,6 +104,6 @@ async def authenticate_user(login_data: LoginSchema) -> User:
         user = result.scalar()
         
         if not user or not verify_password(login_data.password, user.password_hash):
-            raise web.HTTPUnauthorized(reason="Invalid username or password")
+            raise web.HTTPUnauthorized(reason="Неверное имя пользователя или пароль")
         
         return user

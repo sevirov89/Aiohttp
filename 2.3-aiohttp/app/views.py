@@ -26,11 +26,11 @@ async def register(request):
             status=201
         )
     except ValidationError as e:
-        return web.json_response({"error": "Validation error", "details": e.errors()}, status=400)
+        return web.json_response({"error": "Ошибка проверки", "details": e.errors()}, status=400)
     except web.HTTPConflict as e:
         return web.json_response({"error": str(e.reason)}, status=409)
     except Exception as e:
-        return web.json_response({"error": "Internal server error"}, status=500)
+        return web.json_response({"error": "Внутренняя ошибка сервера"}, status=500)
 
 
 async def login(request):
@@ -47,11 +47,11 @@ async def login(request):
             status=200
         )
     except ValidationError as e:
-        return web.json_response({"error": "Validation error", "details": e.errors()}, status=400)
+        return web.json_response({"error": "Ошибка проверки", "details": e.errors()}, status=400)
     except web.HTTPUnauthorized as e:
         return web.json_response({"error": str(e.reason)}, status=401)
     except Exception as e:
-        return web.json_response({"error": "Internal server error"}, status=500)
+        return web.json_response({"error": "Внутренняя ошибка сервера"}, status=500)
 
 
 @require_auth
@@ -66,7 +66,7 @@ async def create_ad(request):
             result = await session.execute(select(User).where(User.id == ad_data.owner_id))
             user = result.scalar()
             if not user:
-                return web.json_response({"error": "User not found"}, status=404)
+                return web.json_response({"error": "Пользователь не найден"}, status=404)
             
             ad = Advertisement(
                 title=ad_data.title,
@@ -90,9 +90,9 @@ async def create_ad(request):
                 status=201
             )
     except ValidationError as e:
-        return web.json_response({"error": "Validation error", "details": e.errors()}, status=400)
+        return web.json_response({"error": "ошибка проверки", "details": e.errors()}, status=400)
     except Exception as e:
-        return web.json_response({"error": "Internal server error"}, status=500)
+        return web.json_response({"error": "Внутренняя ошибка сервера"}, status=500)
 
 
 async def get_ads(request):
@@ -102,7 +102,7 @@ async def get_ads(request):
         per_page = min(int(request.query.get('per_page', 10)), 100)  # Максимум 100 на страницу
         
         if page < 1 or per_page < 1:
-            return web.json_response({"error": "Invalid pagination parameters"}, status=400)
+            return web.json_response({"error": "Недопустимые параметры пагинации"}, status=400)
         
         async with async_session() as session:
             # Подсчитываем общее количество объявлений
@@ -136,9 +136,9 @@ async def get_ads(request):
                 ).model_dump()
             )
     except ValueError as e:
-        return web.json_response({"error": "Invalid pagination parameters"}, status=400)
+        return web.json_response({"error": "Недопустимые параметры пагинации"}, status=400)
     except Exception as e:
-        return web.json_response({"error": "Internal server error"}, status=500)
+        return web.json_response({"error": "Внутренняя ошибка сервера"}, status=500)
 
 
 async def get_ad(request):
@@ -155,15 +155,15 @@ async def get_ad(request):
             ad = result.scalar()
             
             if not ad:
-                return web.json_response({"error": "Advertisement not found"}, status=404)
+                return web.json_response({"error": "Объявление не найдено"}, status=404)
             
             return web.json_response(
                 AdvertisementResponseSchema.model_validate(ad).model_dump()
             )
     except ValueError:
-        return web.json_response({"error": "Invalid advertisement ID"}, status=400)
+        return web.json_response({"error": "Неверный идентификатор объявления"}, status=400)
     except Exception as e:
-        return web.json_response({"error": "Internal server error"}, status=500)
+        return web.json_response({"error": "Внутренняя ошибка сервера"}, status=500)
 
 
 @require_auth
@@ -184,12 +184,12 @@ async def update_ad(request):
             ad = result.scalar()
             
             if not ad:
-                return web.json_response({"error": "Advertisement not found"}, status=404)
+                return web.json_response({"error": "Объявление не найдено"}, status=404)
             
             # Проверяем права доступа (только владелец может редактировать)
             current_user = request['user']
             if ad.owner_id != current_user.id:
-                return web.json_response({"error": "Access denied"}, status=403)
+                return web.json_response({"error": "Доступ запрещен"}, status=403)
             
             # Обновляем объявление
             update_values = {}
@@ -218,11 +218,11 @@ async def update_ad(request):
                 AdvertisementResponseSchema.model_validate(updated_ad).model_dump()
             )
     except ValidationError as e:
-        return web.json_response({"error": "Validation error", "details": e.errors()}, status=400)
+        return web.json_response({"error": "Ошибка проверки", "details": e.errors()}, status=400)
     except ValueError:
-        return web.json_response({"error": "Invalid advertisement ID"}, status=400)
+        return web.json_response({"error": "Неверный идентификатор объявления"}, status=400)
     except Exception as e:
-        return web.json_response({"error": "Internal server error"}, status=500)
+        return web.json_response({"error": "Внутренняя ошибка сервера"}, status=500)
 
 
 @require_auth
@@ -239,12 +239,12 @@ async def delete_ad(request):
             ad = result.scalar()
             
             if not ad:
-                return web.json_response({"error": "Advertisement not found"}, status=404)
+                return web.json_response({"error": "Объявление не найдено"}, status=404)
             
             # Проверяем права доступа (только владелец может удалять)
             current_user = request['user']
             if ad.owner_id != current_user.id:
-                return web.json_response({"error": "Access denied"}, status=403)
+                return web.json_response({"error": "Доступ запрещен"}, status=403)
             
             # Удаляем объявление
             await session.execute(
@@ -253,10 +253,10 @@ async def delete_ad(request):
             await session.commit()
             
             return web.json_response(
-                {"message": "Advertisement deleted successfully"},
+                {"message": "Объявление успешно удалено"},
                 status=200
             )
     except ValueError:
-        return web.json_response({"error": "Invalid advertisement ID"}, status=400)
+        return web.json_response({"error": "Неверный идентификатор объявления"}, status=400)
     except Exception as e:
-        return web.json_response({"error": "Internal server error"}, status=500)
+        return web.json_response({"error": "Внутренняя ошибка сервера"}, status=500)
